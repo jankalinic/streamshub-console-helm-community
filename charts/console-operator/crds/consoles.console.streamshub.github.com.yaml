@@ -1547,6 +1547,8 @@ spec:
                 items:
                   properties:
                     authentication:
+                      description: |
+                        Define authentication mechanism for HTTP clients use to integrate services to the console. For example, authentication for a remote Prometheus instance.
                       properties:
                         basic:
                           properties:
@@ -1890,6 +1892,8 @@ spec:
                 items:
                   properties:
                     authentication:
+                      description: |
+                        Define authentication mechanism for HTTP clients use to integrate services to the console. For example, authentication for a remote Prometheus instance.
                       properties:
                         basic:
                           properties:

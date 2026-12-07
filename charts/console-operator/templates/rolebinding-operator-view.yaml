@@ -2,6 +2,9 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
+  labels:
+    app.kubernetes.io/name: streamshub-console-operator
+    app.kubernetes.io/version: 0.14.3
   name: streamshub-console-operator-view
   namespace: {{ .Release.Namespace }}
 roleRef:

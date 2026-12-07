@@ -3,16 +3,17 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   annotations:
-    app.quarkus.io/quarkus-version: 3.33.4.1
+    app.quarkus.io/quarkus-version: 3.40.2
+    app.quarkus.io/commit-id: 8c46d646c87e00af20dda590148d9e7ed7220118
     app.quarkus.io/vcs-uri: file:///home/runner/work/console/console.git
-    app.quarkus.io/build-timestamp: 2026-10-20 - 15:23:25 +0000
+    app.quarkus.io/build-timestamp: 2026-12-07 - 13:50:23 +0000
     prometheus.io/scrape: "true"
     prometheus.io/path: /q/metrics
     prometheus.io/port: "8080"
     prometheus.io/scheme: http
   labels:
     app.kubernetes.io/managed-by: quarkus
-    app.kubernetes.io/version: 0.14.2
+    app.kubernetes.io/version: 0.14.3
     app.kubernetes.io/name: streamshub-console-operator
   name: streamshub-console-operator
   namespace: {{ .Release.Namespace }}
@@ -24,9 +25,10 @@ spec:
   template:
     metadata:
       annotations:
-        app.quarkus.io/quarkus-version: 3.33.4.1
+        app.quarkus.io/quarkus-version: 3.40.2
+        app.quarkus.io/commit-id: 8c46d646c87e00af20dda590148d9e7ed7220118
         app.quarkus.io/vcs-uri: file:///home/runner/work/console/console.git
-        app.quarkus.io/build-timestamp: 2026-10-20 - 15:23:25 +0000
+        app.quarkus.io/build-timestamp: 2026-12-07 - 13:50:23 +0000
         prometheus.io/scrape: "true"
         prometheus.io/path: /q/metrics
         prometheus.io/port: "8080"
@@ -34,7 +36,7 @@ spec:
       labels:
         app.kubernetes.io/name: streamshub-console-operator
         app.kubernetes.io/managed-by: quarkus
-        app.kubernetes.io/version: 0.14.2
+        app.kubernetes.io/version: 0.14.3
     spec:
       containers:
         - env:
@@ -98,3 +100,4 @@ spec:
             successThreshold: 1
             timeoutSeconds: 10
       serviceAccountName: streamshub-console-operator
+      terminationGracePeriodSeconds: 10
