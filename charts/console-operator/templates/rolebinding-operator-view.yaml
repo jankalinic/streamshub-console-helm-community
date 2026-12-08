@@ -4,7 +4,7 @@ kind: RoleBinding
 metadata:
   labels:
     app.kubernetes.io/name: streamshub-console-operator
-    app.kubernetes.io/version: 0.14.3
+    app.kubernetes.io/version: 0.15.0
   name: streamshub-console-operator-view
   namespace: {{ .Release.Namespace }}
 roleRef:

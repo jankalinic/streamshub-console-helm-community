@@ -2273,6 +2273,232 @@ spec:
                       - "resources"
                       type: "object"
                     type: "array"
+                  ldap:
+                    description: |
+                      Use an LDAP directory as the identity source. The operator deploys and configures a Dex identity broker for this purpose. Mutually exclusive with `oidc` and `openshift`. Note: on plain Kubernetes there is no TLS between the Ingress and the Console or Dex pods; TLS is terminated by the Ingress controller (see `spec.tls`).
+                    properties:
+                      bindDN:
+                        description: "DN to bind with for user/group searches."
+                        type: "string"
+                      bindSecret:
+                        description: "Password for the bind DN."
+                        properties:
+                          value:
+                            description: "Literal string to be used for this value"
+                            type: "string"
+                          valueFrom:
+                            description: "Reference to an external source to use for\
+                              \ this value"
+                            properties:
+                              configMapKeyRef:
+                                description: "Reference to a ConfigMap entry value"
+                                properties:
+                                  key:
+                                    type: "string"
+                                  name:
+                                    type: "string"
+                                  optional:
+                                    type: "boolean"
+                                type: "object"
+                              secretKeyRef:
+                                description: "Reference to a Secret entry value"
+                                properties:
+                                  key:
+                                    type: "string"
+                                  name:
+                                    type: "string"
+                                  optional:
+                                    type: "boolean"
+                                type: "object"
+                            type: "object"
+                        type: "object"
+                      groupSearch:
+                        description: "Configuration for searching and matching group\
+                          \ entries."
+                        properties:
+                          baseDN:
+                            description: "BaseDN to start the search from, e.g. cn=groups,dc=example,dc=com."
+                            type: "string"
+                          filter:
+                            description: "Optional LDAP filter to apply, e.g. (objectClass=posixGroup)."
+                            type: "string"
+                          nameAttr:
+                            description: "Attribute on the group entry to use as the\
+                              \ group name."
+                            type: "string"
+                          scope:
+                            description: "Search scope: 'sub' (whole subtree, default)\
+                              \ or 'one' (one level)."
+                            type: "string"
+                          userMatchers:
+                            description: "List of field pairs used to match a user\
+                              \ to a group. Each entry specifies a user attribute\
+                              \ and the corresponding group attribute to compare."
+                            items:
+                              properties:
+                                groupAttr:
+                                  description: "Attribute on the group entry that\
+                                    \ contains member values."
+                                  type: "string"
+                                userAttr:
+                                  description: "Attribute on the user entry whose\
+                                    \ value is matched against groupAttr."
+                                  type: "string"
+                              type: "object"
+                            type: "array"
+                        required:
+                        - "baseDN"
+                        type: "object"
+                      host:
+                        description: "Host and optional port of the LDAP server (e.g.\
+                          \ ldap.example.com:636)."
+                        type: "string"
+                      insecureNoSSL:
+                        description: "If true, connect without TLS. Required when\
+                          \ the server does not support TLS."
+                        type: "boolean"
+                      insecureSkipVerify:
+                        description: "If true, TLS certificate verification is skipped."
+                        type: "boolean"
+                      startTLS:
+                        description: "If true, initiate a StartTLS upgrade on a plain\
+                          \ connection instead of using LDAPS."
+                        type: "boolean"
+                      trustStore:
+                        description: |
+                          Trust store configuration for when the LDAP server uses TLS certificates signed by an unknown CA.
+                        properties:
+                          alias:
+                            description: "Alias to select the appropriate certificate\
+                              \ when multiple certificates are included."
+                            type: "string"
+                          content:
+                            description: "Content of the trust store"
+                            properties:
+                              value:
+                                description: "Literal string to be used for this value"
+                                type: "string"
+                              valueFrom:
+                                description: "Reference to an external source to use\
+                                  \ for this value"
+                                properties:
+                                  configMapKeyRef:
+                                    description: "Reference to a ConfigMap entry value"
+                                    properties:
+                                      key:
+                                        type: "string"
+                                      name:
+                                        type: "string"
+                                      optional:
+                                        type: "boolean"
+                                    type: "object"
+                                  secretKeyRef:
+                                    description: "Reference to a Secret entry value"
+                                    properties:
+                                      key:
+                                        type: "string"
+                                      name:
+                                        type: "string"
+                                      optional:
+                                        type: "boolean"
+                                    type: "object"
+                                type: "object"
+                            type: "object"
+                          password:
+                            description: "Content used to access the trust store,\
+                              \ if necessary"
+                            properties:
+                              value:
+                                description: "Literal string to be used for this value"
+                                type: "string"
+                              valueFrom:
+                                description: "Reference to an external source to use\
+                                  \ for this value"
+                                properties:
+                                  configMapKeyRef:
+                                    description: "Reference to a ConfigMap entry value"
+                                    properties:
+                                      key:
+                                        type: "string"
+                                      name:
+                                        type: "string"
+                                      optional:
+                                        type: "boolean"
+                                    type: "object"
+                                  secretKeyRef:
+                                    description: "Reference to a Secret entry value"
+                                    properties:
+                                      key:
+                                        type: "string"
+                                      name:
+                                        type: "string"
+                                      optional:
+                                        type: "boolean"
+                                    type: "object"
+                                type: "object"
+                            type: "object"
+                          type:
+                            enum:
+                            - "JKS"
+                            - "PEM"
+                            - "PKCS12"
+                            type: "string"
+                        required:
+                        - "content"
+                        - "type"
+                        type: "object"
+                      userSearch:
+                        description: "Configuration for searching and matching user\
+                          \ entries."
+                        properties:
+                          baseDN:
+                            description: "BaseDN to start the search from, e.g. cn=users,dc=example,dc=com."
+                            type: "string"
+                          emailAttr:
+                            description: "Attribute to use as the email address. Defaults\
+                              \ to 'mail'."
+                            type: "string"
+                          filter:
+                            description: "Optional LDAP filter to apply, e.g. (objectClass=person)."
+                            type: "string"
+                          idAttr:
+                            description: "Attribute to use as the user ID. Defaults\
+                              \ to 'uid'."
+                            type: "string"
+                          nameAttr:
+                            description: "Attribute to use as the display name."
+                            type: "string"
+                          preferredUsernameAttr:
+                            description: "Attribute to use as the preferred username."
+                            type: "string"
+                          scope:
+                            description: "Search scope: 'sub' (whole subtree, default)\
+                              \ or 'one' (one level)."
+                            type: "string"
+                          username:
+                            description: "Attribute(s) to match against the entered\
+                              \ username."
+                            type: "string"
+                        required:
+                        - "baseDN"
+                        - "username"
+                        type: "object"
+                    required:
+                    - "host"
+                    type: "object"
+                    x-kubernetes-validations:
+                    - message: "`insecureNoSSL` and `startTLS` are mutually exclusive"
+                      rule: "!(has(self.insecureNoSSL) && self.insecureNoSSL && has(self.startTLS)\
+                        \ && self.startTLS)"
+                    - message: "`trustStore` has no effect when `insecureNoSSL` is\
+                        \ true"
+                      rule: "!(has(self.insecureNoSSL) && self.insecureNoSSL && has(self.trustStore))"
+                    - message: "`trustStore` has no effect when `insecureSkipVerify`\
+                        \ is true"
+                      rule: "!(has(self.insecureSkipVerify) && self.insecureSkipVerify\
+                        \ && has(self.trustStore))"
+                    - message: "`bindDN` is required when `bindSecret` is specified"
+                      rule: "!has(self.bindSecret) || has(self.bindDN)"
                   oidc:
                     properties:
                       authServerUrl:
@@ -2407,6 +2633,107 @@ spec:
                     - "authServerUrl"
                     - "clientId"
                     type: "object"
+                  openshift:
+                    description: |
+                      Use the OpenShift cluster's OAuth server as the identity source. The operator deploys and configures a Dex identity broker for this purpose. Mutually exclusive with `oidc` and `ldap`. Note: on plain Kubernetes there is no TLS between the Ingress and the Console or Dex pods; TLS is terminated by the Ingress controller (see `spec.tls`).
+                    properties:
+                      groups:
+                        description: "Restrict logins to members of these groups.\
+                          \ Empty means all groups are allowed."
+                        items:
+                          type: "string"
+                        type: "array"
+                      insecureCA:
+                        description: "If true, TLS certificate verification is skipped\
+                          \ when contacting the OpenShift API server."
+                        type: "boolean"
+                      trustStore:
+                        description: |
+                          Trust store configuration for when the OpenShift API server uses TLS certificates signed by an unknown CA.
+                        properties:
+                          alias:
+                            description: "Alias to select the appropriate certificate\
+                              \ when multiple certificates are included."
+                            type: "string"
+                          content:
+                            description: "Content of the trust store"
+                            properties:
+                              value:
+                                description: "Literal string to be used for this value"
+                                type: "string"
+                              valueFrom:
+                                description: "Reference to an external source to use\
+                                  \ for this value"
+                                properties:
+                                  configMapKeyRef:
+                                    description: "Reference to a ConfigMap entry value"
+                                    properties:
+                                      key:
+                                        type: "string"
+                                      name:
+                                        type: "string"
+                                      optional:
+                                        type: "boolean"
+                                    type: "object"
+                                  secretKeyRef:
+                                    description: "Reference to a Secret entry value"
+                                    properties:
+                                      key:
+                                        type: "string"
+                                      name:
+                                        type: "string"
+                                      optional:
+                                        type: "boolean"
+                                    type: "object"
+                                type: "object"
+                            type: "object"
+                          password:
+                            description: "Content used to access the trust store,\
+                              \ if necessary"
+                            properties:
+                              value:
+                                description: "Literal string to be used for this value"
+                                type: "string"
+                              valueFrom:
+                                description: "Reference to an external source to use\
+                                  \ for this value"
+                                properties:
+                                  configMapKeyRef:
+                                    description: "Reference to a ConfigMap entry value"
+                                    properties:
+                                      key:
+                                        type: "string"
+                                      name:
+                                        type: "string"
+                                      optional:
+                                        type: "boolean"
+                                    type: "object"
+                                  secretKeyRef:
+                                    description: "Reference to a Secret entry value"
+                                    properties:
+                                      key:
+                                        type: "string"
+                                      name:
+                                        type: "string"
+                                      optional:
+                                        type: "boolean"
+                                    type: "object"
+                                type: "object"
+                            type: "object"
+                          type:
+                            enum:
+                            - "JKS"
+                            - "PEM"
+                            - "PKCS12"
+                            type: "string"
+                        required:
+                        - "content"
+                        - "type"
+                        type: "object"
+                    type: "object"
+                    x-kubernetes-validations:
+                    - message: "`trustStore` has no effect when `insecureCA` is true"
+                      rule: "!(has(self.insecureCA) && self.insecureCA && has(self.trustStore))"
                   roles:
                     items:
                       properties:
@@ -2475,6 +2802,10 @@ spec:
                       type: "object"
                     type: "array"
                 type: "object"
+                x-kubernetes-validations:
+                - message: "At most one of `oidc`, `openshift`, or `ldap` may be specified"
+                  rule: "[has(self.oidc), has(self.openshift), has(self.ldap)].filter(x,\
+                    \ x).size() <= 1"
               tls:
                 description: |
                   TLS configuration for the Console server. Specifies the certificate and private key to use for HTTPS connections.

@@ -39,6 +39,12 @@ rules:
     verbs:
       - get
   - apiGroups:
+      - dex.coreos.com
+    resources:
+      - '*'
+    verbs:
+      - '*'
+  - apiGroups:
       - route.openshift.io
     resources:
       - routes/custom-host
@@ -120,5 +126,13 @@ rules:
       - version
     resources:
       - clusterversions
+    verbs:
+      - get
+  - apiGroups:
+      - config.openshift.io
+    resourceNames:
+      - cluster
+    resources:
+      - featuregates
     verbs:
       - get
