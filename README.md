@@ -25,18 +25,20 @@ for available values and what is (and isn't) configurable.
 
 ## Screenshots
 
+Currently showing: console-operator 0.15.0
+
 How this chart version renders, captured automatically by the
 [post-release smoke test](.github/workflows/post-release.yml):
 
-![Overview](screenshots/console-overview.png)
+![Overview](screenshots/0.15.0/console-overview.png)
 
-![Topics](screenshots/console-topics.png)
+![Topics](screenshots/0.15.0/console-topics.png)
 
-![Kafka users](screenshots/console-users.png)
+![Kafka users](screenshots/0.15.0/console-users.png)
 
-![Kafka nodes](screenshots/console-nodes.png)
+![Kafka nodes](screenshots/0.15.0/console-nodes.png)
 
-![Consumer groups](screenshots/console-groups.png)
+![Consumer groups](screenshots/0.15.0/console-groups.png)
 
 ## How charts stay up to date
 
