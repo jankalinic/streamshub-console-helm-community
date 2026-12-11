@@ -287,4 +287,15 @@ log "Checking Console UI at ${CONSOLE_URL}"
   --password "${KAFKA_USER_PASSWORD}" \
   --out "${ARTIFACTS_DIR}") 2>&1 | tee -a "${POST_LOG}"
 
+# --- 6. Page screenshots ----------------------------------------------------
+# Captures how this version looks on its main pages (overview, topics,
+# users, nodes, consumer groups); the post-release workflow attaches the
+# screenshots to the chart's GitHub release (console-operator-X.Y.Z) as a
+# visual record.
+log "Capturing Console page screenshots"
+(cd smoketest && node screenshot.mjs \
+  --url "${CONSOLE_URL}" \
+  --kafka "${KAFKA_NAME}" \
+  --out "${ARTIFACTS_DIR}") 2>&1 | tee -a "${POST_LOG}"
+
 log "POST-RELEASE SMOKE TEST PASSED — the published chart deploys and the Console UI serves live Kafka data"

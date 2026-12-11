@@ -21,7 +21,7 @@ on:
         required: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   smoke-test:
@@ -62,6 +62,24 @@ jobs:
         run: ./smoketest/post-release.sh
         env:
           CHART_VERSION: ${{ steps.ver.outputs.version }}
+
+      - name: Attach overview screenshot to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.ver.outputs.version }}"
+          if [ -z "$V" ]; then
+            # Latest-requested run: resolve the version from the published
+            # repository the smoke test just installed from.
+            V="$(helm search repo streamshub-console-community/console-operator --versions | awk 'NR==2{print $2}')"
+          fi
+          TAG="console-operator-${V}"
+          if gh release upload "${TAG}" smoketest/artifacts/console-*.png --clobber; then
+            echo "Screenshots attached to release ${TAG}:"
+            ls smoketest/artifacts/console-*.png
+          else
+            echo "::warning::Could not attach screenshots to release ${TAG} (release missing?)"
+          fi
 
       - name: Upload smoke test artifacts
         if: always()
