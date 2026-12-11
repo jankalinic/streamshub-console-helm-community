@@ -79,9 +79,9 @@ dump_on_failure() {
     echo "# kubectl get all -n ${NAMESPACE}"
     kubectl get all -n "${NAMESPACE}" 2>&1
     echo; echo "# Console CR"
-    kubectl get console "${CONSOLE_NAME}" -n "${NAMESPACE}" -o yaml 2>&1
+    kubectl get consoles.console.streamshub.github.com "${CONSOLE_NAME}" -n "${NAMESPACE}" -o yaml 2>&1
     echo; echo "# Describe console"
-    kubectl describe console "${CONSOLE_NAME}" -n "${NAMESPACE}" 2>&1
+    kubectl describe consoles.console.streamshub.github.com "${CONSOLE_NAME}" -n "${NAMESPACE}" 2>&1
     echo; echo "# Ingress"
     kubectl get ingress -n "${NAMESPACE}" -o yaml 2>&1
     echo; echo "# Operator logs"
@@ -189,7 +189,7 @@ kubectl -n "${NAMESPACE}" wait deployment/streamshub-console-operator \
 # --- 6. Console CR ----------------------------------------------------------
 log "Deploying Console CR '${CONSOLE_NAME}'"
 kubectl apply -f smoketest/fixtures/console.yaml
-kubectl -n "${NAMESPACE}" wait "console/${CONSOLE_NAME}" --for=condition=Ready --timeout=600s
+kubectl -n "${NAMESPACE}" wait "consoles.console.streamshub.github.com/${CONSOLE_NAME}" --for=condition=Ready --timeout=600s
 
 # --- 7. UI check ------------------------------------------------------------
 log "Checking Console UI at ${CONSOLE_URL}"

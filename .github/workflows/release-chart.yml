@@ -16,6 +16,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   # Gate: the chart must deploy and the Console UI must serve live Kafka
@@ -59,3 +60,17 @@ jobs:
             git -C /tmp/gh-pages push origin HEAD:gh-pages
           fi
           git worktree remove /tmp/gh-pages --force
+
+      # Releases published via GITHUB_TOKEN (which chart-releaser uses) do
+      # NOT fire `on: release` events — the same suppression that kept
+      # synced versions from ever being released. Dispatch the post-release
+      # verification explicitly; workflow_dispatch is the documented
+      # exception. It installs the just-published chart from the Pages repo
+      # and runs the full deployment + UI check. Informational only — it
+      # cannot block this release, just reports the artifact's health.
+      - name: Trigger post-release smoke test
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(helm show chart charts/console-operator | awk '/^version:/ {print $2; exit}')"
+          gh workflow run "Post-release smoke test" --ref main -f version="${VERSION}"

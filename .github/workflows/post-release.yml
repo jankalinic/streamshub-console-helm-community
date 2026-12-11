@@ -1,0 +1,72 @@
+name: Post-release smoke test
+
+# Verifies the PUBLISHED chart artifact, not the repo source: installs the
+# console-operator from the GitHub Pages Helm repository (the same channel
+# users get charts from) on a fresh kind cluster and runs the same
+# deployment + UI check as the pre-release gate.
+#
+# Triggers:
+#   - on release published (covers releases published manually with a user
+#     token; releases created by the chart-releaser bot do NOT fire this
+#     event — the Release chart workflow dispatches this one explicitly)
+#   - manually (workflow_dispatch), optionally pinned to a version
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Released chart version to test (defaults to latest)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: azure/setup-helm@v5
+
+      - name: Install kind and kubectl
+        uses: helm/kind-action@v1
+        with:
+          install_only: "true"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install Playwright
+        run: |
+          cd smoketest
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Determine chart version
+        id: ver
+        run: |
+          V="${{ inputs.version }}"
+          if [ -z "$V" ]; then
+            TAG="${{ github.event.release.tag_name }}"
+            V="${TAG#console-operator-}"
+          fi
+          echo "Testing published chart version: ${V:-<latest>}"
+          echo "version=${V}" >> "$GITHUB_OUTPUT"
+
+      - name: Run post-release smoke test
+        run: ./smoketest/post-release.sh
+        env:
+          CHART_VERSION: ${{ steps.ver.outputs.version }}
+
+      - name: Upload smoke test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: post-release-${{ github.run_id }}
+          path: smoketest/artifacts/
+          if-no-files-found: ignore
