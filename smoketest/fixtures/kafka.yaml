@@ -1,0 +1,121 @@
+---
+# Minimal single-node Kafka (KRaft, ephemeral storage) for the chart smoke
+# test. Based on the deployment patterns from streamshub/systemtests and the
+# upstream examples/kafka manifests, scaled down to run inside kind:
+# 1 broker + 1 controller, replication factor 1.
+#
+# Strimzi 1.x only serves kafka.strimzi.io/v1 (v1beta2 is gone), so all
+# fixtures here use v1 — the console-operator release this chart tracks is
+# built against io.strimzi:api 1.3.x and speaks the same version.
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaNodePool
+metadata:
+  name: broker
+  namespace: smoke
+  labels:
+    strimzi.io/cluster: smoke-kafka
+spec:
+  replicas: 1
+  roles:
+    - broker
+  storage:
+    type: ephemeral
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaNodePool
+metadata:
+  name: controller
+  namespace: smoke
+  labels:
+    strimzi.io/cluster: smoke-kafka
+spec:
+  replicas: 1
+  roles:
+    - controller
+  storage:
+    type: ephemeral
+---
+apiVersion: kafka.strimzi.io/v1
+kind: Kafka
+metadata:
+  name: smoke-kafka
+  namespace: smoke
+  annotations:
+    strimzi.io/kraft: enabled
+    strimzi.io/node-pools: enabled
+spec:
+  kafka:
+    version: 4.2.0
+    listeners:
+      - name: plain
+        port: 9092
+        type: internal
+        tls: false
+      - name: tls
+        port: 9093
+        type: internal
+        tls: true
+        authentication:
+          type: scram-sha-512
+    authorization:
+      type: simple
+    config:
+      offsets.topic.replication.factor: 1
+      transaction.state.log.replication.factor: 1
+      transaction.state.log.min.isr: 1
+      default.replication.factor: 1
+      min.insync.replicas: 1
+  entityOperator:
+    topicOperator: {}
+    userOperator: {}
+---
+# Console's admin client connects through the `tls` listener with these
+# scram credentials. The console-operator's ClusterRole grants secret read,
+# so no extra Role/RoleBinding is needed (unlike the OLM install).
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaUser
+metadata:
+  name: smoke-kafka-user
+  namespace: smoke
+  labels:
+    strimzi.io/cluster: smoke-kafka
+spec:
+  authentication:
+    type: scram-sha-512
+  authorization:
+    type: simple
+    acls:
+      - resource:
+          type: topic
+          name: "*"
+          patternType: literal
+        operations:
+          - Read
+          - Write
+          - Describe
+          - Create
+      - resource:
+          type: group
+          name: "*"
+          patternType: literal
+        operations:
+          - Read
+          - Describe
+      - resource:
+          type: cluster
+        operations:
+          - Describe
+          - DescribeConfigs
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: smoke-topic
+  namespace: smoke
+  labels:
+    strimzi.io/cluster: smoke-kafka
+spec:
+  partitions: 1
+  replicas: 1
+  config:
+    retention.ms: 7200000

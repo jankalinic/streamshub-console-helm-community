@@ -1,0 +1,49 @@
+name: Smoke test
+
+# Deploys the console-operator chart from scratch on a throwaway kind
+# cluster (Strimzi + single-node Kafka + Console CR) and verifies the
+# Console UI with Playwright — see smoketest/smoketest.sh.
+#
+# Runs:
+#   - manually (workflow_dispatch)
+#   - as the release gate, before the chart is published (workflow_call
+#     from release-chart.yml)
+
+on:
+  workflow_dispatch: {}
+  workflow_call: {}
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: azure/setup-helm@v5
+
+      - name: Install kind and kubectl
+        uses: helm/kind-action@v1
+        with:
+          install_only: "true"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install Playwright
+        run: |
+          cd smoketest
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run smoke test
+        run: ./smoketest/smoketest.sh
+
+      - name: Upload smoke test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoketest-${{ github.run_id }}
+          path: smoketest/artifacts/
+          if-no-files-found: ignore

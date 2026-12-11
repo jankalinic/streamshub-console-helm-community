@@ -1,0 +1,9 @@
+{
+  "name": "console-operator-smoketest",
+  "private": true,
+  "type": "module",
+  "description": "Playwright-based UI check used by the console-operator chart smoke test",
+  "dependencies": {
+    "playwright": "^1.65.2"
+  }
+}

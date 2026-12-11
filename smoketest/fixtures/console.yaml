@@ -1,0 +1,56 @@
+---
+# The console operator validates (via SubjectAccessReview) that the
+# Console instance's own ServiceAccount — <console-name>-console-
+# serviceaccount — can read the KafkaUser secret with the scram
+# credentials, and refuses to reconcile until it can. This mirrors what
+# streamshub/systemtests' ConsoleInstanceSetup creates for the same
+# reason. The KafkaUser lives in the same namespace here, which keeps
+# the Role/RoleBinding namespace-local.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: smoke-console-kafkauser-reader-role
+  namespace: smoke
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["smoke-kafka-user"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: smoke-console-kafkauser-reader-binding
+  namespace: smoke
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: smoke-console-kafkauser-reader-role
+subjects:
+  - kind: ServiceAccount
+    name: smoke-console-console-serviceaccount
+    namespace: smoke
+---
+# Console instance for the chart smoke test.
+#
+# No `security` is configured, so the UI is served anonymously; the
+# operator connects to Kafka via the `tls` listener + the smoke-kafka-user
+# scram credentials (process-level credentials, not a UI login).
+apiVersion: console.streamshub.github.com/v1alpha1
+kind: Console
+metadata:
+  name: smoke-console
+  namespace: smoke
+spec:
+  hostname: smoke-console.127.0.0.1.nip.io
+  kafkaClusters:
+    # `id` pins the console's cluster identifier to the name — without it,
+    # the console uses the Strimzi cluster UUID from the Kafka CR status and
+    # the UI URL becomes /kafka/<uuid>/... instead of /kafka/smoke-kafka/...
+    - id: smoke-kafka
+      name: smoke-kafka
+      namespace: smoke
+      listener: tls
+      credentials:
+        kafkaUser:
+          name: smoke-kafka-user

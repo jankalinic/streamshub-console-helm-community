@@ -3,3 +3,4 @@
 *.tgz
 /.cr-release-packages/
 /.cr-index/
+smoketest/node_modules/

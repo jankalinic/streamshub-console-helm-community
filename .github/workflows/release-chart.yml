@@ -8,11 +8,23 @@ on:
       - "artifacthub-repo.yml"
   workflow_dispatch: {}
 
+# One release pipeline at a time; never cancel an in-flight one midway —
+# chart-releaser pushes to gh-pages and is not safe to interleave.
+concurrency:
+  group: release-chart
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
 jobs:
+  # Gate: the chart must deploy and the Console UI must serve live Kafka
+  # data before anything is published.
+  smoke-test:
+    uses: ./.github/workflows/smoke-test.yml
+
   release:
+    needs: smoke-test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

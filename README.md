@@ -1,5 +1,7 @@
 # StreamsHub Console Helm Charts (Community)
 
+[![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/streamshub-console-community)](https://artifacthub.io/packages/search?repo=streamshub-console-community)
+
 Community-maintained Helm charts for [StreamsHub Console](https://github.com/streamshub/console).
 Not an official StreamsHub project.
 

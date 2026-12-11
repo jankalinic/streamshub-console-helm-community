@@ -6,7 +6,7 @@ version: 0.15.0
 appVersion: "0.15.0"
 kubeVersion: ">=1.25.0-0"
 home: https://github.com/streamshub/console
-icon: https://raw.githubusercontent.com/streamshub/console/main/api/src/main/webui/public/full_logo_hori_default.svg
+icon: https://raw.githubusercontent.com/jankalinic/streamshub-console-helm-community/refs/heads/main/resources/logo-dark-transparent.png
 sources:
   - https://github.com/streamshub/console
   - https://github.com/jankalinic/streamshub-console-helm-community
