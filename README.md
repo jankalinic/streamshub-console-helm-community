@@ -43,3 +43,20 @@ helm install console-operator streamshub-console-community/console-operator \
 3. Optional: register this repo on [Artifact Hub](https://artifacthub.io) for
    discoverability (needs `artifacthub-repo.yml`'s `repositoryID`, issued by
    Artifact Hub when you add the repo there).
+
+## Screenshots
+
+Currently showing: console-operator 0.14.2
+
+How this chart version renders, captured automatically by the
+[post-release smoke test](.github/workflows/post-release.yml):
+
+![Overview](screenshots/0.14.2/console-overview.png)
+
+![Topics](screenshots/0.14.2/console-topics.png)
+
+![Kafka users](screenshots/0.14.2/console-users.png)
+
+![Kafka nodes](screenshots/0.14.2/console-nodes.png)
+
+![Consumer groups](screenshots/0.14.2/console-groups.png)
