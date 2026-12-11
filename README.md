@@ -23,6 +23,21 @@ helm install console-operator streamshub-console-community/console-operator \
 See the [`console-operator` chart's README](charts/console-operator/README.md)
 for available values and what is (and isn't) configurable.
 
+## Screenshots
+
+How this chart version renders, captured automatically by the
+[post-release smoke test](.github/workflows/post-release.yml):
+
+![Overview](screenshots/console-overview.png)
+
+![Topics](screenshots/console-topics.png)
+
+![Kafka users](screenshots/console-users.png)
+
+![Kafka nodes](screenshots/console-nodes.png)
+
+![Consumer groups](screenshots/console-groups.png)
+
 ## How charts stay up to date
 
 Charts here are regenerated automatically from each upstream

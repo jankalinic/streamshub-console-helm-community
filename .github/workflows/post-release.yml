@@ -20,6 +20,12 @@ on:
         description: "Released chart version to test (defaults to latest)"
         required: false
 
+# One post-release pipeline at a time; it pushes to main (screenshots) and
+# force-updates the release tag, which must never interleave.
+concurrency:
+  group: post-release
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -29,6 +35,10 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
+        with:
+          # The screenshot publisher checks out and amends the release tag,
+          # so the full history and tags must be present.
+          fetch-depth: 0
 
       - uses: azure/setup-helm@v5
 
@@ -80,6 +90,9 @@ jobs:
           else
             echo "::warning::Could not attach screenshots to release ${TAG} (release missing?)"
           fi
+
+      - name: Publish screenshots to the release tag and main
+        run: ./smoketest/publish-screenshots.sh "${{ steps.ver.outputs.version }}"
 
       - name: Upload smoke test artifacts
         if: always()
