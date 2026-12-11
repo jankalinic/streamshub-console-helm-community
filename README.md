@@ -30,3 +30,20 @@ Charts here are regenerated automatically from each upstream
 [`hack/sync-from-release.sh`](hack/sync-from-release.sh) and the
 [`sync-chart`](.github/workflows/sync-chart.yml) /
 [`release-chart`](.github/workflows/release-chart.yml) workflows for how.
+
+## Screenshots
+
+Currently showing: console-operator 0.15.0
+
+How this chart version renders, captured automatically by the
+[post-release smoke test](.github/workflows/post-release.yml):
+
+![Overview](screenshots/0.15.0/console-overview.png)
+
+![Topics](screenshots/0.15.0/console-topics.png)
+
+![Kafka users](screenshots/0.15.0/console-users.png)
+
+![Kafka nodes](screenshots/0.15.0/console-nodes.png)
+
+![Consumer groups](screenshots/0.15.0/console-groups.png)
