@@ -145,8 +145,12 @@ kubectl wait --for=condition=Ready node --all --timeout=120s
 # --- 2. ingress-nginx -------------------------------------------------------
 log "Installing ingress-nginx"
 kubectl apply -f "${INGRESS_NGINX_MANIFEST}"
-kubectl -n ingress-nginx wait --for=condition=ready pod \
-  --selector=app.kubernetes.io/component=controller --timeout=600s
+# Wait on the Deployment, never on its pods: `kubectl wait pod -l ...` fails
+# instantly with "no matching resources found" when pods don't exist yet at
+# list time (a few seconds after apply). The Deployment object exists from
+# the moment the apply returns, so waiting on it is race-free.
+kubectl -n ingress-nginx wait deployment/ingress-nginx-controller \
+  --for=condition=Available --timeout=600s
 
 # --- 3. Strimzi -------------------------------------------------------------
 log "Installing Strimzi ${STRIMZI_VERSION} (helm)"

@@ -167,8 +167,12 @@ EOF
   CONSOLE_URL="http://${CONSOLE_HOST}${url_port}"
 
   run kubectl apply -f "${INGRESS_NGINX_MANIFEST}"
-  run kubectl -n ingress-nginx wait --for=condition=ready pod \
-    --selector=app.kubernetes.io/component=controller --timeout=600s
+  # Wait on the Deployment, never on its pods: `kubectl wait pod -l ...`
+  # fails instantly with "no matching resources found" when the pods of a
+  # fresh Deployment don't exist yet at list time — an occasional race.
+  # The Deployment itself exists the moment the apply returns.
+  run kubectl -n ingress-nginx wait deployment/ingress-nginx-controller \
+    --for=condition=Available --timeout=600s
 }
 
 setup_existing_cluster() {
