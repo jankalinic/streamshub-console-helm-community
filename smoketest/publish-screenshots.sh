@@ -42,6 +42,20 @@ fi
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+# The fresh screenshots must survive every git ref switch below, so keep the
+# authoritative copy outside the working tree. The checkout this script runs
+# in contains files under smoketest/artifacts/ that some commits track (they
+# were committed by accident before the path was gitignored); the smoke test
+# overwrites them, and a dirty or colliding working tree makes `git checkout`
+# abort. clean_worktree() reverts tracked modifications before each switch —
+# nothing of value is lost, the shots live in STASH_DIR.
+STASH_DIR="$(mktemp -d)"
+cp smoketest/artifacts/console-*.png "${STASH_DIR}/"
+
+clean_worktree() {
+  git checkout -- . >/dev/null 2>&1 || true
+}
+
 # Idempotent README maintenance. Links are relative so the same README
 # renders both on main and inside every amended tag - each ref carries a
 # screenshots/ tree (main: all versions; tag: just its own).
@@ -69,13 +83,14 @@ update_readme() {
 
 install_shots() {
   mkdir -p "screenshots/${V}"
-  cp smoketest/artifacts/console-*.png "screenshots/${V}/"
+  cp "${STASH_DIR}"/console-*.png "screenshots/${V}/"
   git add "screenshots/${V}"
 }
 
 # --- 1. Amend the release tag -------------------------------------------------
 log "Publishing ${V} screenshots to tag ${TAG}"
 
+clean_worktree
 git fetch origin "refs/tags/${TAG}:refs/tags/${TAG}"
 git checkout --quiet --detach "${TAG}"
 update_readme
@@ -92,6 +107,7 @@ fi
 # --- 2. Publish the set on main ------------------------------------------------
 log "Publishing ${V} screenshots to main"
 
+clean_worktree
 git checkout --quiet -B main origin/main
 LATEST="$(helm search repo "${HELM_REPO_NAME}/console-operator" --versions 2>/dev/null | awk 'NR==2{print $2}')"
 install_shots
@@ -120,5 +136,10 @@ if ! git diff --cached --quiet; then
 else
   echo "main already carries these screenshots"
 fi
+
+# Put the fresh shots back for the workflow's artifact-upload step, which
+# runs after this one and archives smoketest/artifacts/.
+cp "${STASH_DIR}"/console-*.png smoketest/artifacts/
+rm -rf "${STASH_DIR}"
 
 echo "Screenshots for ${V} published."
