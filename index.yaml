@@ -7,6 +7,36 @@ entries:
         - name: Upstream project
           url: https://github.com/streamshub/console
     apiVersion: v2
+    appVersion: 0.15.0
+    created: "2026-12-11T02:57:28.160288899Z"
+    description: Community Helm chart for the StreamsHub Console operator
+    digest: 6132677630500b2334c427acdaee5ba06f11a32221d46f62ffbd412730098032
+    home: https://github.com/streamshub/console
+    icon: https://raw.githubusercontent.com/jankalinic/streamshub-console-helm-community/refs/heads/main/resources/logo-dark-transparent.png
+    keywords:
+    - kafka
+    - strimzi
+    - streamshub
+    - console
+    - operator
+    kubeVersion: '>=1.25.0-0'
+    maintainers:
+    - name: jankalinic
+      url: https://github.com/jankalinic
+    name: console-operator
+    sources:
+    - https://github.com/streamshub/console
+    - https://github.com/jankalinic/streamshub-console-helm-community
+    type: application
+    urls:
+    - https://github.com/jankalinic/streamshub-console-helm-community/releases/download/console-operator-0.15.0/console-operator-0.15.0.tgz
+    version: 0.15.0
+  - annotations:
+      artifacthub.io/license: Apache-2.0
+      artifacthub.io/links: |
+        - name: Upstream project
+          url: https://github.com/streamshub/console
+    apiVersion: v2
     appVersion: 0.14.2
     created: "2026-11-25T22:59:48.995801524Z"
     description: Community Helm chart for the StreamsHub Console operator
@@ -31,4 +61,4 @@ entries:
     urls:
     - https://github.com/jankalinic/streamshub-console-helm-community/releases/download/console-operator-0.14.2/console-operator-0.14.2.tgz
     version: 0.14.2
-generated: "2026-11-25T22:59:48.995811937Z"
+generated: "2026-12-11T02:57:28.160323327Z"
