@@ -55,26 +55,12 @@ rules:
       - ""
     resources:
       - nodes
-      - nodes/proxy
-      - services
-      - endpoints
+      - nodes/metrics
       - pods
     verbs:
       - get
       - list
       - watch
-  - apiGroups:
-      - extensions
-    resources:
-      - ingresses
-    verbs:
-      - get
-      - list
-      - watch
-  - nonResourceURLs:
-      - /metrics
-    verbs:
-      - get
   - apiGroups:
       - kafka.strimzi.io
     resources:

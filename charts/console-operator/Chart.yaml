@@ -2,8 +2,8 @@ apiVersion: v2
 name: console-operator
 description: Community Helm chart for the StreamsHub Console operator
 type: application
-version: 0.15.0
-appVersion: "0.15.0"
+version: 0.15.1
+appVersion: "0.15.1"
 kubeVersion: ">=1.25.0-0"
 home: https://github.com/streamshub/console
 icon: https://raw.githubusercontent.com/jankalinic/streamshub-console-helm-community/refs/heads/main/resources/logo-dark-transparent.png
